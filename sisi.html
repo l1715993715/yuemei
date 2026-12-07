@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -156,8 +156,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue"
 @media(max-width:420px){:root{--sidebar-w:72px}.cat-btn{font-size:10px}.logo-name{font-size:14px;letter-spacing:1.5px}.wechat-info{display:none}.wechat-btn{padding:5px 8px}.overlay-title{font-size:18px;letter-spacing:2px}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
-
-    
 </head>
 <body>
 <div class="toast" id="toast"></div>
@@ -251,9 +249,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue"
     var PK=['法国本土版','欧版','韩版','瑞典本土版','台版','法国','日版','西班牙'];
     var CATEGORY_BLOCKLIST=['肉毒','防晒','琼脂糖','司美格鲁肽'];
     var allRows=[],apiRows=[],xlsxRows=[],curCategory='all',onlyChanged=false,searchTerm='';
-    var lastData=null; // 最近一次筛选结果，用于断点切换时重绘
+    var lastData=null;
 
-    // 与 CSS 断点保持一致：>=768px 显示表格，否则显示卡片
     var mq=window.matchMedia('(min-width:768px)');
 
     var wechatBtn=document.getElementById('wechatBtn'),wechatPopup=document.getElementById('wechatPopup');
@@ -276,15 +273,14 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue"
         return res;
     }
     function roundUp5(n){return Math.ceil(n/5)*5;}
-    function getRate(n){if(n<100)return 3;if(n<500)return 3;if(n<1000)return 2.5;if(n<2000)return 2.2;if(n<5000)return 2;if(n<8000)return 1.65;return 1.5;}
-    function calcPrice(raw,cat){var base=roundUp5(raw*getRate(raw));return base;}
+    function getRate(n){if(n<100)return 1.32;if(n<500)return 1.30;if(n<1000)return 1.28;if(n<2000)return 1.24;if(n<5000)return 1.20;if(n<8000)return 1.16;return 1.13;}
+    function calcPrice(raw,cat){var base=roundUp5(raw*getRate(raw));return base+170;}
     function parsePrice(v){if(v==null)return 0;if(typeof v==='number')return v;var m=String(v).replace(/,/g,'').match(/[\d.]+/);return m?parseFloat(m[0]):0;}
     function clean(s){return s?String(s).replace(/\n/g,'').trim():'';}
     function fmt(n){return '¥'+Math.floor(n).toLocaleString('zh-CN');}
     function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2400);}
     function hideOverlay(){var ov=document.getElementById('overlay');ov.classList.add('hide');setTimeout(function(){ov.style.display='none';},500);}
     function makeRowKey(r){return(r.brand+'|'+r.model+'|'+r.spec).toLowerCase();}
-    // 只有前 20 条使用逐条延迟，之后统一，避免动画拖太久
     function delay(i,step){return (Math.min(i,20)*step).toFixed(3)+'s';}
 
     function mergeRows(blacklist){
@@ -299,7 +295,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue"
         return result;
     }
 
-    // 动态加载 SheetJS（不阻塞入场动画；失败时清除缓存以便重试）
     var xlsxLoader=null;
     function loadSheetJS(){
         if(window.XLSX)return Promise.resolve();
@@ -315,7 +310,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue"
         return xlsxLoader;
     }
 
-    // xlsx：失败直接抛错，不返回空数据
     async function fetchXlsx(){
         var results=await Promise.all([fetch('data.xlsx'),loadSheetJS()]);
         var res=results[0];
@@ -344,9 +338,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue"
         return{rows:rows,blacklist:blacklist};
     }
 
-    // json：失败直接抛错
     async function fetchData(){
-        var v=Math.floor(Date.now()/600000); // 每 10 分钟一个缓存版本
+        var v=Math.floor(Date.now()/600000);
         var res=await fetch('data.json?v='+v);
         if(!res.ok)throw new Error('json HTTP '+res.status);
         var data=await res.json();
@@ -369,7 +362,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue"
         buildSidebar();render();
     }
 
-    // 初始化：两者都成功才渲染；失败自动重试 3 次，最终失败则保留遮罩并提示
     async function init(){
         for(var i=0;i<3;i++){
             try{
@@ -418,7 +410,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue"
         return sortWithPriority(filtered);
     }
 
-    // 只渲染当前设备需要的那一份 DOM，另一份清空以释放内存
     function draw(data){
         if(mq.matches){
             document.getElementById('cardList').innerHTML='';
@@ -440,7 +431,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue"
         draw(data);
     }
 
-    // 窗口跨过断点（旋转屏幕、拉伸窗口）时，用已有筛选结果重绘，不丢失当前条件
     function onBreakpointChange(){if(lastData)draw(lastData);}
     if(mq.addEventListener)mq.addEventListener('change',onBreakpointChange);
     else if(mq.addListener)mq.addListener(onBreakpointChange);
@@ -471,7 +461,6 @@ body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue"
         }).join('');
     }
 
-    // 搜索防抖 150ms
     var searchTimer=null;
     document.getElementById('searchInput').addEventListener('input',function(e){
         var v=e.target.value.trim();
